@@ -64,6 +64,57 @@ export async function syncWorkoutEvents(
   };
 }
 
+export interface ExerciseTemplatesPage {
+  page: number;
+  pageCount: number;
+  templates: Array<{ id: string; type: string; muscle: string }>;
+}
+
+/** Exercise types and muscles, used to colour training and to read loads correctly. */
+export async function getExerciseTemplatesPage(
+  accessToken: string,
+  page = 1,
+): Promise<ExerciseTemplatesPage> {
+  const url = apiUrl("v1/exercise_templates");
+  url.searchParams.set("page", String(page));
+  url.searchParams.set("pageSize", "100");
+  const value = (await requestJson<unknown>(url, accessToken)) as Record<
+    string,
+    unknown
+  > | null;
+  if (!value || !Array.isArray(value.exercise_templates)) {
+    throw new Error("Hevy returned an invalid exercise templates page.");
+  }
+  return {
+    page,
+    pageCount: Number.isInteger(value.page_count) ? (value.page_count as number) : page,
+    templates: value.exercise_templates.flatMap((item: unknown) => {
+      const template = item as Record<string, unknown> | null;
+      return typeof template?.id === "string"
+        ? [
+            {
+              id: template.id,
+              type: String(template.type ?? ""),
+              muscle: String(template.primary_muscle_group ?? ""),
+            },
+          ]
+        : [];
+    }),
+  };
+}
+
+export async function getWeightUnit(accessToken: string): Promise<"kg" | "lb"> {
+  const value = (await requestJson<unknown>(apiUrl("v1/user/info"), accessToken)) as {
+    data?: { weight_unit?: unknown };
+    weight_unit?: unknown;
+  } | null;
+  return (value?.data?.weight_unit ?? value?.weight_unit) === "lbs" ? "lb" : "kg";
+}
+
+function apiUrl(path: string): URL {
+  return new URL(path, ensureTrailingSlash(getHevyApiBaseUrl()));
+}
+
 async function requestJson<T>(url: URL, accessToken: string): Promise<T> {
   let retries = 0;
 

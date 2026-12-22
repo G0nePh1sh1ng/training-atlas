@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  return NextResponse.redirect(new URL("/dashboard", configuration.appUrl));
+  return NextResponse.redirect(new URL("/rewind", configuration.appUrl));
 }
 
 function secureStringEqual(left: string, right: string): boolean {
