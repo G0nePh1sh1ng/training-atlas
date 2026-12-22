@@ -10,14 +10,15 @@ export default function Home() {
       <main className="page-width">
         <section className="hero">
           <div>
-            <p className="eyebrow">A thoughtful starting point</p>
+            <p className="eyebrow">Your training year, replayed</p>
             <h1>
-              Make your training data <span>mean more.</span>
+              Every rep has a story. <span>See the whole year.</span>
             </h1>
             <p className="hero-copy">
-              Rep Ledger is a clean, privacy-first starter for building useful tools
-              around your Hevy training history. Start with a working demo, then connect
-              an account when your integration is ready.
+              Rewind is a cinematic year-in-review concept for your Hevy training
+              history, bringing a PR timeline and shareable recap cards into one
+              memorable story. This preview uses fictional data; product features are
+              not implemented yet.
             </p>
             <div className="action-row">
               <Link className="button" href="/dashboard">
@@ -31,7 +32,7 @@ export default function Home() {
               className="muted-copy"
               style={{ marginTop: "1rem", fontSize: "0.75rem" }}
             >
-              Demo data is local and fictional. No account is needed to explore.
+              Fictional demo data only. No account is needed to explore.
             </p>
           </div>
 
@@ -40,7 +41,7 @@ export default function Home() {
             className="preview-card"
           >
             <div className="preview-topline">
-              <p className="preview-title">Training overview</p>
+              <p className="preview-title">Your year at a glance</p>
               <span className="tag tag-live">
                 <span aria-hidden="true" className="tag-dot" />
                 SAMPLE DATA
@@ -50,7 +51,7 @@ export default function Home() {
               className="muted-copy"
               style={{ marginTop: "0.4rem", fontSize: "0.75rem" }}
             >
-              Weekly working sets
+              Sample training snapshot
             </p>
             <div aria-hidden="true" className="chart">
               {bars.map((height, index) => (
@@ -62,40 +63,40 @@ export default function Home() {
             </div>
             <div className="stat-grid">
               <div className="stat-tile">
-                <span className="stat-value">4</span>
-                <span className="stat-label">sessions this week</span>
+                <span className="stat-value">148</span>
+                <span className="stat-label">sample workouts this year</span>
               </div>
               <div className="stat-tile">
-                <span className="stat-value">+2.5 kg</span>
-                <span className="stat-label">bench estimated 1RM</span>
+                <span className="stat-value">12</span>
+                <span className="stat-label">sample personal records</span>
               </div>
             </div>
           </aside>
         </section>
 
-        <section aria-label="Starter features" className="feature-strip">
+        <section aria-label="Rewind concept" className="feature-strip">
           <article className="feature">
-            <p className="eyebrow">01 / Analyze</p>
-            <h2>Small, tested training metrics</h2>
+            <p className="eyebrow">01 / Revisit</p>
+            <h2>A cinematic year in review</h2>
             <p>
-              Start with estimated 1RM, working volume, and sets by muscle. Extend the
-              analytics without coupling them to the UI.
+              A guided recap concept that turns the year&apos;s training history into
+              milestones worth looking back on.
             </p>
           </article>
           <article className="feature">
-            <p className="eyebrow">02 / Connect</p>
-            <h2>Keep secrets on the server</h2>
+            <p className="eyebrow">02 / Track</p>
+            <h2>Follow the PR timeline</h2>
             <p>
-              OAuth configuration and encrypted session handling stay on the server. The
-              browser never receives an access token.
+              A proposed timeline makes personal records and training highlights easy to
+              follow across the year.
             </p>
           </article>
           <article className="feature">
-            <p className="eyebrow">03 / Build</p>
-            <h2>Designed for your next idea</h2>
+            <p className="eyebrow">03 / Share</p>
+            <h2>Keep the best moments</h2>
             <p>
-              App Router, strict TypeScript, responsive states, tests, and CI are ready
-              before you add product features.
+              Exportable recap cards are part of the concept; sharing should always
+              remain optional and under the athlete&apos;s control.
             </p>
           </article>
         </section>

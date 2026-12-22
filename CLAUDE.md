@@ -1,5 +1,11 @@
 # Project guide
 
+## Product direction
+
+Rewind is a cinematic year-in-review concept for Hevy training history, with a
+PR timeline and optional shareable recap cards. This repository is scaffolding
+only; do not implement those product features until explicitly requested.
+
 ## Stack and commands
 
 - Next.js App Router, React, strict TypeScript, Tailwind CSS, pnpm
