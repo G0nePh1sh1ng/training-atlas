@@ -1,48 +1,49 @@
-# Rewind - Your training year, replayed
+# Rewind
 
-Rewind is a cinematic year-in-review concept for Hevy training history: a
-memorable recap, a personal-record timeline, and shareable cards. This repository
-is scaffolding only; those product experiences are not implemented yet.
+Your lifting year, on one plate. Rewind turns a Hevy training log into a short
+film of the year, a timeline of every personal record, and cards worth sharing.
 
-The starter provides a responsive shell, server-side OAuth scaffolding, a typed
-Hevy workout-events client, incremental sync primitives, transparent training
-metrics, fictional demo data, and CI.
+Hevy Labs entry, Data visualization category. An independent project: no Hevy
+logos or brand assets are included.
 
-No Hevy logos or brand assets are included.
+![The landing page, with a sample year drawn as a weight plate](docs/screenshots/landing.png)
 
-## Stack
+## What it does
 
-- Next.js App Router and strict TypeScript
-- Tailwind CSS, ESLint, Prettier, Vitest, and pnpm
-- Node.js 24 LTS; deployable to Vercel
+- **The plate.** One spoke per day. Length is working sets, color is push, pull or
+  legs, and a dot on the rim is a personal record. Breaks and skipped muscle groups
+  show up at a glance.
+- **The story** (`/rewind`). Up to eleven scenes, from attendance and volume to the
+  record of the year and your first eight weeks against your last eight. Scenes the
+  data cannot support are left out.
+- **The timeline** (`/timeline`). Drag the plate, use the slider or press play to see
+  how strong you were on any day.
+- **The cards** (`/cards`). PNG images in story and post sizes, drawn in the browser.
+  You choose which numbers appear.
 
 ## Run locally
 
 ```powershell
 pnpm install
-Copy-Item .env.example .env.local
 pnpm dev
 ```
 
-The app starts in demo mode without Hevy credentials. `.env.example` contains
-variable names only. In `.env.local`, set `DEMO_MODE=false` after configuring
-OAuth to show the connected-account placeholder instead of sample data.
+It starts with a fictional athlete and needs no credentials. Add `?demo=new` for an
+athlete in their first month or `?demo=empty` for a brand new account.
 
-To make a 32-byte session encryption key in PowerShell:
+To connect real accounts, copy `.env.example` to `.env.local`, fill in the values
+from the Hevy Developer Portal and set `DEMO_MODE=false`. Generate the session key
+with:
 
 ```powershell
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Set the generated value as `SESSION_ENCRYPTION_KEY`; do not commit it. The
-starter stores the encrypted OAuth session in an HttpOnly, SameSite cookie.
-Use a unique encryption key in every deployment environment.
-
 ## Environment variables
 
 | Variable                 | Purpose                                                                                                                           |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `DEMO_MODE`              | Set to `false` to disable fictional dashboard data. Defaults to demo mode.                                                        |
+| `DEMO_MODE`              | Set to `false` to use connected Hevy accounts. Defaults to the sample athlete.                                                    |
 | `APP_URL`                | Application origin used to construct the OAuth callback URL.                                                                      |
 | `HEVY_API_BASE_URL`      | Optional API origin. Defaults to the OpenAPI server `https://api.hevyapp.com`.                                                    |
 | `HEVY_CLIENT_ID`         | OAuth client identifier from the Hevy Developer Portal.                                                                           |
@@ -65,40 +66,37 @@ described in the published spec. The OAuth setup makes PKCE and the token
 endpoint client-authentication method explicit configuration choices rather
 than assuming provider behavior.
 
-## Hevy API notes
+## How the numbers work
 
-References:
+- A year is a calendar year in the athlete's own time zone.
+- Records are judged against the full history. The first session of a lift sets its
+  baseline and is never a record.
+- Estimated one-rep max uses the Epley formula on working sets of 12 reps or fewer.
+- Warm-ups never count. Assisted weight never counts as load. Timed and distance work
+  counts as sets but cannot set a record.
+- Records in busy and quiet weeks are compared per workout, so a busy week gets no
+  head start.
 
-- [Hevy Developer Docs](https://developers.hevy.com/docs)
-- [Published OpenAPI spec](https://developers.hevy.com/openapi.json)
-- [Hevy Labs rules](https://www.hevyapp.com/labs/rules/)
+The logic is in `src/lib/rewind/` and is pure and tested.
 
-The OpenAPI spec lists `GET /v1/workouts/events` with `page`, `pageSize`, and
-`since` query parameters. It documents a default page of `1`, default page
-size of `10` (maximum `10`), default `since` of `1970-01-01T00:00:00Z`, and
-events ordered newest-to-oldest. Events represent workout updates or deletes;
-the response includes `page`, `page_count`, and `events`. `syncWorkoutEvents`
-walks those pages and returns a cursor based on the newest event timestamp.
-Persist the cursor and process events idempotently in your product; this
-starter intentionally adds no database.
+## How data moves
 
-The OpenAPI spec does not state a numeric rate limit. The read-only API client
-honors `Retry-After` and retries HTTP 429/503 responses with a small bounded
-backoff; it does not claim or encode a Hevy quota. The API docs do not list
-webhooks, so incremental sync uses the documented events feed.
+The browser asks our server for one page of history at a time, so long histories show
+progress. The server adds the token, calls Hevy, strips notes and media, and passes
+the page on. Everything else happens in the browser tab. There is no database.
 
-The competition rules currently say the Developer Portal supports one app per
-developer account. Separate GitHub repos do not create additional portal apps
-or submissions.
+Endpoints used: `GET /v1/workouts/events`, `GET /v1/exercise_templates` and
+`GET /v1/user/info`. See the [developer docs](https://developers.hevy.com/docs) and
+the [OpenAPI spec](https://developers.hevy.com/openapi.json).
 
-## Routes
+### Known limits
 
-- `/` - product landing page
-- `/connect` - OAuth setup status and connection link
-- `/dashboard` - demo metrics or connected-account placeholder
-- `/privacy` - privacy and data handling notes
-- `/api/hevy/authorize` and `/api/hevy/callback` - OAuth authorization-code flow
-- `/api/hevy/disconnect` - clear the encrypted local session
+- The events feed returns at most 10 workouts a page and pages load in order, so an
+  account with 1,000 workouts needs about 100 requests on each full load.
+- Token refresh is not implemented, because the published spec does not describe it.
+  When a token expires the athlete is asked to connect again.
+- The spec publishes no numeric rate limit. The client honors `Retry-After` and
+  retries 429 and 503 with a short backoff.
 
 ## Quality checks
 
@@ -109,32 +107,17 @@ pnpm test
 pnpm build
 ```
 
-## Screenshots
-
-Add three product screenshots here before submission (the current UI is a
-scaffold preview, not the finished Rewind experience):
-
-1. Landing page - `docs/screenshots/landing.png`
-2. Dashboard - `docs/screenshots/dashboard.png`
-3. Mobile view - `docs/screenshots/mobile.png`
-
 ## Judge testing steps
 
-1. Open the deployed live link in a private browser window.
-2. Visit `/dashboard`; confirm the clearly labeled fictional demo metrics load
-   without an account or credentials. Rewind-specific recap and timeline features
-   are not implemented in this scaffold.
-3. Resize to a phone viewport and check the landing, dashboard, and privacy
-   pages for horizontal scrolling and readable controls.
-4. Visit `/connect`; verify missing OAuth settings are surfaced without
-   exposing secrets.
-5. Once OAuth is configured and reviewed, test connect/disconnect with an empty
-   Hevy account and verify the empty state.
+1. Open the live link and choose **Watch a sample year**. No account is needed.
+2. Let it play, or use the arrow keys, the space bar and the Back and Next buttons.
+3. At the end choose **Scrub the timeline**, drag the plate, then press **Rewind** and
+   **Play the year**.
+4. Open **Cards**, change the design and save an image.
+5. Use the sample switcher to see a first month and a brand new account.
+6. Choose **Connect**, sign in with your own Hevy account and watch your year.
 
 ## Deployment
 
-Import the repository into Vercel and add the environment variables for the
-deployment environment. Set `APP_URL` to the deployed origin, configure the
-matching callback URI in the Hevy Developer Portal, and keep all secrets
-server-only. Complete the privacy policy and Hevy integration review before
-inviting real users.
+Import the repository into Vercel, add the environment variables, set `APP_URL` to
+the deployed origin and register `${APP_URL}/api/hevy/callback` as the callback.

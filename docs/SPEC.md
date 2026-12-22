@@ -2,8 +2,9 @@
 
 ## Status
 
-Scaffolding only. The Rewind-specific product experiences below are planned,
-not implemented.
+Built and working with sample athletes. The live Hevy connection is written and
+tested against a local stand-in server, and waits on OAuth values from the Hevy
+Developer Portal.
 
 ## User
 
@@ -43,10 +44,15 @@ before configuring an app. No write scope is needed for this concept.
 - Treating fictional demo data as a real account or product result.
 - Implementing the planned recap and timeline features in this scaffold.
 
+## Decisions
+
+- A year is a calendar year in the athlete's time zone, with a picker for past years.
+- Record types: heaviest load, best estimated one-rep max, and most reps for
+  bodyweight lifts. A lift's first session is a baseline.
+- Cards: three designs in story (1080 x 1920) and post (1080 x 1350) sizes, as PNG.
+
 ## Open questions
 
-- Which calendar or rolling 12-month period should define a user's year?
-- Which PR types and milestone rules are most useful and accurate?
-- Which recap-card layouts and export formats should be supported?
-- What exact OAuth scopes and consent requirements does Hevy approve?
-- How should the one-app-per-developer Labs rule affect the competition plan?
+- What exact OAuth URLs, scopes, PKCE and refresh behavior does Hevy use?
+- Does Hevy publish a rate limit? Long histories need many small requests.
+- How does the one-app-per-developer Labs rule affect the wider competition plan?

@@ -2,9 +2,16 @@
 
 ## Product direction
 
-Rewind is a cinematic year-in-review concept for Hevy training history, with a
-PR timeline and optional shareable recap cards. This repository is scaffolding
-only; do not implement those product features until explicitly requested.
+Rewind is a Hevy Labs entry (Data visualization): a year-in-review story, a
+scrubbable PR timeline and shareable cards, all built around one drawing, the
+year as a weight plate. See `docs/SPEC.md`.
+
+- `src/lib/rewind/`: pure analysis, sample athletes, plate and card drawing
+- `src/components/rewind/`: story player, scenes, timeline, card studio
+- `src/lib/hevy/`: OAuth, session, API client. `source.ts` picks demo or live data
+- Push, pull and legs colors and their stacking order are fixed. Do not reuse them
+  for anything else.
+- Only claim what the log shows. Leave a scene out when the data cannot support it.
 
 ## Stack and commands
 

@@ -80,8 +80,8 @@ export function HistoryGate({
     return (
       <Message title="Connect Hevy to see your year.">
         <p>
-          Rewind reads your workouts and nothing else. It never changes your log. Want
-          to look around first? Try a sample athlete.
+          Rewind only reads. It never changes your log. Want to look around first? Try a
+          sample athlete.
         </p>
         <div className="actions">
           <Link className="button" href="/connect">
