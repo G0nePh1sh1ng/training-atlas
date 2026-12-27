@@ -1,15 +1,14 @@
-# Hevy Labs submission checklist
+﻿# Training Atlas
 
-- [ ] Live link:
-- [ ] Repository link:
-- [ ] Screenshot 1 - landing page:
-- [ ] Screenshot 2 - dashboard:
-- [ ] Screenshot 3 - mobile view:
-- [ ] Judge testing steps:
-- [ ] Tested with an empty Hevy account:
-- [ ] OAuth integration reviewed in the Hevy Developer Portal:
-- [ ] Privacy policy updated with actual storage, retention, and contact details:
-- [ ] Official Hevy Labs submission form completed:
+## Category
 
-Current scaffold status: demo mode is testable without credentials; no live
-integration or production deployment is included yet.
+Data visualization
+
+## Concept
+
+An explorable analyst view of training history, with muscle heatmaps, identity bands, e1RM trends, plateau markers, and filters.
+
+## Status
+
+Concept and documentation only. No app features are implemented.
+

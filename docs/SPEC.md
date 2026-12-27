@@ -1,52 +1,36 @@
-# Rewind product spec
+﻿# Training Atlas product spec
 
 ## Status
-
-Scaffolding only. The Rewind-specific product experiences below are planned,
-not implemented.
+Explore training history rather than create a year-in-review.
 
 ## User
-
-An athlete who tracks workouts in Hevy and wants to reflect on a year of
-training progress, remember personal records, and optionally share a concise
-recap.
+TBD.
 
 ## Core flow
-
-1. Learn what Rewind does and review its privacy information.
-2. Connect a Hevy account with the minimum approved read access.
-3. Review a year-in-review story and chronological PR timeline.
-4. Choose whether to create and share recap cards; sharing is always optional.
+TBD.
 
 ## Must-have features
+- Scrubbable muscle heatmap across time.
+- Rep-band training identity.
+- Rolling e1RM with plateau markers.
+- Filters by block, muscle, and exercise.
 
-- A cinematic, mobile-friendly year-in-review built from the athlete's workout
-  history.
-- A chronological timeline of personal records and notable training milestones.
-- Shareable recap cards generated only from data the athlete chooses to include.
-- Clear empty, loading, and error states, with a useful experience for a new or
-  empty account.
-- Privacy-first handling, transparent data use, and a clear disconnect path.
+## Hevy data needed
+Workout history, structure, exercises, sets, reps, and load.
 
-## Hevy scopes needed
-
-The product needs read access to workouts and the history needed to derive
-training milestones. The published API spec does not define OAuth scope names;
-confirm the exact minimum read scope(s) in current official Hevy documentation
-before configuring an app. No write scope is needed for this concept.
+## Privacy
+- Minimize collected and stored data.
+- Provide clear access, retention, disconnect and deletion behavior.
+- Do not sell or share Hevy training data outside stated purposes.
+- Use Hevy login and exact read/write permissions once confirmed.
 
 ## Out of scope
-
-- Writing or editing workouts, routines, or descriptions in Hevy.
-- Public profiles, social feeds, or automatic sharing.
-- AI-generated coaching or training recommendations.
-- Treating fictional demo data as a real account or product result.
-- Implementing the planned recap and timeline features in this scaffold.
+- App feature implementation in this scaffold.
+- Unknown OAuth URLs, scopes or rate limits.
+- Hevy writes unless the concept explicitly requires approval and they are added later.
 
 ## Open questions
+- TBD.
+- Exact OAuth URLs and scopes: TBD.
+- Numeric rate limits: TBD.
 
-- Which calendar or rolling 12-month period should define a user's year?
-- Which PR types and milestone rules are most useful and accurate?
-- Which recap-card layouts and export formats should be supported?
-- What exact OAuth scopes and consent requirements does Hevy approve?
-- How should the one-app-per-developer Labs rule affect the competition plan?

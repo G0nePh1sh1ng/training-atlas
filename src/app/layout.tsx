@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Rewind | Your training year, replayed",
-    template: "%s | Rewind",
+    default: "Training Atlas | Data visualization",
+    template: "%s | Training Atlas",
   },
-  description:
-    "A cinematic year-in-review concept for your Hevy training history, with a PR timeline and shareable recap cards.",
+  description: "An explorable analyst view of training history, with muscle heatmaps, identity bands, e1RM trends, plateau markers, and filters.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -17,3 +16,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+
