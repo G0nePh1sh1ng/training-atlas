@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
 import "./globals.css";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
-});
 
 export const metadata: Metadata = {
   title: { default: "Training Atlas", template: "%s | Training Atlas" },
@@ -18,7 +11,7 @@ export const viewport: Viewport = { themeColor: "#fffdf6", colorScheme: "light" 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html className={archivo.variable} lang="en">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

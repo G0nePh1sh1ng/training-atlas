@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
 
 :root {
   color-scheme: light;
@@ -26,7 +27,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  font-family: "Archivo Variable", "Arial Narrow", Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.5;
   overflow-x: clip;
@@ -367,8 +368,7 @@ button {
   height: 2.5rem;
   padding: 0 0.5rem;
   border: 0;
-  border-top: 5px solid;
-  background: #edf2f4;
+  background: color-mix(in srgb, var(--band) 34%, white);
   font-size: 0.875rem;
   text-align: left;
   white-space: nowrap;
@@ -383,7 +383,7 @@ button {
 }
 
 .strip button:hover {
-  background: #dde8ec;
+  background: color-mix(in srgb, var(--band) 52%, white);
 }
 
 .strip button[aria-pressed="true"] {

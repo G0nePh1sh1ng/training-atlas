@@ -91,7 +91,7 @@ export function AtlasGate({ source }: { source: HistorySource }) {
     <main className="page">
       <div className="intro">
         <div>
-          <h1>Drag through your training and watch it move.</h1>
+          <h1>Drag through your training history</h1>
           <p>
             The body shows the four weeks up to the line. The charts share one timeline,
             so you can see what you were training when a lift moved or got stuck.

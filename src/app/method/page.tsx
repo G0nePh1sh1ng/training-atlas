@@ -17,9 +17,10 @@ export default function MethodPage() {
   return (
     <PageFrame>
       <main className="page page--text">
-        <h1>How the numbers are made.</h1>
+        <h1>How the numbers are made</h1>
         <p>
-          Every rule is fixed and the same for everyone. Nothing here is a prediction.
+          These rules are the same for everyone. The atlas describes training you
+          already did and predicts nothing.
         </p>
 
         <h2>Muscle sets</h2>

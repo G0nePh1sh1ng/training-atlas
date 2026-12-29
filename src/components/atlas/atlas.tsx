@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   averageSets,
   daysSince,
@@ -431,7 +438,9 @@ function BlockStrip({
             aria-pressed={selected === block.id}
             key={block.id}
             onClick={() => onChoose(selected === block.id ? null : block.id)}
-            style={{ ...style, borderTopColor: BAND_FILLS[band] ?? "#7b8a95" }}
+            style={
+              { ...style, "--band": BAND_FILLS[band] ?? "#7b8a95" } as CSSProperties
+            }
             type="button"
           >
             <b>{block.number}</b>
@@ -885,7 +894,7 @@ function PlateauTable({
       <p>
         A plateau is eight weeks or more, with at least eight sessions, without beating
         a lift&apos;s estimated max. The last column is the six weeks before it broke.
-        It shows what was different, not what caused it.
+        Compare it with the plateau to see what changed. It can&apos;t show the cause.
       </p>
       {plateaus.length === 0 ? (
         <p className="track-empty">No plateaus in this view.</p>
