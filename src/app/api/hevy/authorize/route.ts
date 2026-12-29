@@ -1,26 +1,20 @@
 import { NextResponse } from "next/server";
-import { getOAuthConfiguration } from "@/lib/hevy/config";
-import {
-  createOAuthState,
-  createPkceVerifier,
-  getAuthorizationUrl,
-} from "@/lib/hevy/oauth";
+import { getMissingOAuthConfiguration, getOAuthConfiguration } from "@/lib/hevy/config";
+import { createOAuthState, getAuthorizationUrl } from "@/lib/hevy/oauth";
 import { saveOAuthState } from "@/lib/hevy/session";
 
 export async function GET(request: Request) {
-  const requestOrigin = new URL(request.url).origin;
-  const configuration = getOAuthConfiguration();
-  if (requestOrigin !== configuration.appUrl.origin) {
-    return NextResponse.json(
-      { error: "Start OAuth from the origin configured in APP_URL." },
-      { status: 400 },
-    );
+  if (getMissingOAuthConfiguration().length > 0) {
+    return NextResponse.redirect(new URL("/connect", request.url));
+  }
+  // The state cookie only comes back on the origin that Hevy redirects to.
+  const { appUrl } = getOAuthConfiguration();
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (host !== appUrl.host) {
+    return NextResponse.redirect(new URL("/api/hevy/authorize", appUrl));
   }
 
   const state = createOAuthState();
-  const codeVerifier = configuration.pkceEnabled ? createPkceVerifier() : undefined;
-  const authorizationUrl = getAuthorizationUrl(state, codeVerifier);
-  await saveOAuthState(state, codeVerifier);
-
-  return NextResponse.redirect(authorizationUrl);
+  await saveOAuthState(state);
+  return NextResponse.redirect(getAuthorizationUrl(state));
 }

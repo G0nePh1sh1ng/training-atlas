@@ -1,115 +1,110 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageFrame } from "@/components/site-layout";
-import { getMissingOAuthConfiguration } from "@/lib/hevy/config";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { PageFrame, PageLoading } from "@/components/site-layout";
+import { getMissingOAuthConfiguration, isDemoMode } from "@/lib/hevy/config";
+import { hasHevySession } from "@/lib/hevy/session";
+import type { PageSearchParams } from "@/lib/hevy/source";
 
-export const metadata: Metadata = {
-  title: "Connect",
-};
+export const metadata: Metadata = { title: "Connect" };
 
 const callbackErrors: Record<string, string> = {
   access_denied: "Hevy access was not approved. You can try connecting again.",
   invalid_state: "The sign-in request expired or could not be verified. Try again.",
-  missing_code: "The sign-in did not return an authorization code. Try again.",
+  missing_code: "The sign-in did not finish. Try again.",
   oauth_error: "Hevy could not complete sign-in. Try again later.",
-  session_setup_failed:
-    "The secure session could not be created. Check the server configuration.",
-  token_exchange_failed:
-    "The authorization code could not be exchanged. Check OAuth settings and try again.",
+  session_setup_failed: "We could not start a secure session. Try again later.",
+  token_exchange_failed: "Hevy did not confirm the sign-in. Try again.",
 };
 
-export default async function ConnectPage({
+export default function ConnectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string | string[] }>;
+  searchParams: PageSearchParams;
 }) {
-  const params = await searchParams;
-  const errorValue = params.error;
-  const errorCode = Array.isArray(errorValue) ? errorValue[0] : errorValue;
-  const callbackError = errorCode ? callbackErrors[errorCode] : undefined;
-  const missingConfiguration = getMissingOAuthConfiguration();
-
   return (
     <PageFrame>
-      <main className="page-width content-page">
-        <p className="eyebrow">Your data stays yours</p>
-        <h1>Connect your training log.</h1>
-        <p className="content-intro">
-          OAuth runs on the server. Your credentials and tokens are never rendered into
-          browser code or sent to analytics.
-        </p>
-
-        <section
-          aria-labelledby="connect-title"
-          className="panel"
-          style={{ maxWidth: "42rem" }}
-        >
-          <div className="panel-heading">
-            <h2 className="panel-title" id="connect-title">
-              Hevy account
-            </h2>
-            <span className="tag">OAUTH</span>
-          </div>
-
-          {callbackError ? (
-            <div
-              aria-live="polite"
-              className="notice notice-error"
-              role="alert"
-              style={{ marginTop: "1rem" }}
-            >
-              <span aria-hidden="true">!</span>
-              <span>
-                <strong>Connection issue. </strong>
-                {callbackError}
-              </span>
-            </div>
-          ) : null}
-
-          {missingConfiguration.length === 0 ? (
-            <div style={{ marginTop: "1rem" }}>
-              <p className="muted-copy">
-                You will be redirected to the authorization provider configured by this
-                app.
-              </p>
-              <Link
-                className="button"
-                href="/api/hevy/authorize"
-                style={{ marginTop: "1rem" }}
-              >
-                Continue to connect
-              </Link>
-            </div>
-          ) : (
-            <div className="notice" style={{ marginTop: "1rem" }}>
-              <span aria-hidden="true">i</span>
-              <span>
-                <strong>OAuth is not configured yet.</strong> Add the required values
-                from the Hevy Developer Portal to your local environment or deployment
-                settings. This demo works without credentials.
-                <span style={{ display: "block", marginTop: "0.55rem" }}>
-                  Missing: {missingConfiguration.join(", ")}
-                </span>
-              </span>
-            </div>
-          )}
-
-          <p
-            className="muted-copy"
-            style={{ marginTop: "1.25rem", fontSize: "0.78rem" }}
-          >
-            Hevy&apos;s public OpenAPI spec does not publish OAuth URLs, scope names, or
-            a numeric rate limit. Configure those values from the developer portal; this
-            starter intentionally does not guess them.
-          </p>
-        </section>
-
-        <p className="muted-copy" style={{ marginTop: "1.4rem" }}>
-          <Link className="text-link" href="/privacy">
-            Review the privacy notes
-          </Link>
-        </p>
-      </main>
+      <Suspense fallback={<PageLoading />}>
+        <ConnectContent searchParams={searchParams} />
+      </Suspense>
     </PageFrame>
+  );
+}
+
+async function ConnectContent({ searchParams }: { searchParams: PageSearchParams }) {
+  await connection();
+  const { error } = await searchParams;
+  const code = Array.isArray(error) ? error[0] : error;
+  const missing = [
+    ...(isDemoMode() ? ["DEMO_MODE=false"] : []),
+    ...getMissingOAuthConfiguration(),
+  ];
+  const ready = missing.length === 0;
+  const connected = ready && (await hasHevySession().catch(() => false));
+
+  return (
+    <main className="page page--text">
+      <h1>{connected ? "You are connected." : "Map your own training."}</h1>
+      {code && callbackErrors[code] ? (
+        <p className="alert" role="alert">
+          {callbackErrors[code]}
+        </p>
+      ) : null}
+
+      {connected ? (
+        <div className="actions">
+          <Link className="button" href="/">
+            Open your atlas
+          </Link>
+          <form action="/api/hevy/disconnect" method="post">
+            <button className="button button--quiet" type="submit">
+              Disconnect
+            </button>
+          </form>
+        </div>
+      ) : ready ? (
+        <>
+          <p>
+            Sign in with Hevy and approve access. Your atlas opens as soon as it loads.
+          </p>
+          <div className="actions">
+            {/* A plain link: this route redirects to another site. */}
+            <a className="button" href="/api/hevy/authorize">
+              Continue to Hevy
+            </a>
+            <Link className="button button--quiet" href="/?demo=full">
+              See the sample
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <p>
+            Connecting is not open yet. Until it is, you can explore everything with a
+            sample athlete.
+          </p>
+          <div className="actions">
+            <Link className="button" href="/?demo=full">
+              See the sample
+            </Link>
+          </div>
+          {process.env.NODE_ENV === "development" ? (
+            <p className="alert">Developer note, still to set: {missing.join(", ")}</p>
+          ) : null}
+        </>
+      )}
+
+      <h2>What it asks Hevy for</h2>
+      <ul>
+        <li>Your workouts, to draw the timeline.</li>
+        <li>Your exercise list, to know which muscles each exercise trains.</li>
+        <li>Your profile, to show kg or lb the way you have it set.</li>
+      </ul>
+      <p>
+        It only reads. It cannot add, edit or delete anything in Hevy.{" "}
+        <Link href="/privacy">Read the privacy page</Link>.
+      </p>
+    </main>
   );
 }

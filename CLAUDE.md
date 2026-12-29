@@ -1,18 +1,16 @@
-﻿# Project guide
+# Project guide
 
-## Product direction
-
-An explorable analyst view of training history, with muscle heatmaps, identity bands, e1RM trends, plateau markers, and filters. This repository is a documentation scaffold; do not implement product features until explicitly requested.
+Training Atlas lets someone drag through their Hevy history. Read `docs/SPEC.md` for the rules and `README.md` for setup.
 
 ## Stack and commands
 
-- Next.js App Router, React, strict TypeScript, Tailwind CSS, pnpm
-- Run pnpm dev, pnpm lint, pnpm typecheck, pnpm test, and pnpm build`r
+- Next.js App Router, React, strict TypeScript, pnpm
+- `pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
 
-## Privacy and quality
+## Rules
 
-- Never commit .env*, keys, or tokens.
-- Do not invent OAuth endpoints, scopes, or rate limits.
-- Keep Hevy data access minimized and transparent.
-- Preserve demo mode; do not implement writes without explicit approval in the concept scope.
-
+- Never commit `.env*` files, keys or tokens.
+- Keep the app read-only toward Hevy, and store no training data on the server.
+- Do not guess OAuth details, scopes or rate limits. Check Hevy's developer pages.
+- Keep the sample athletes working without any settings. They must stay labeled as fictional.
+- When a rule in `src/lib/atlas` changes, update the "How it works" page and `docs/SPEC.md`.

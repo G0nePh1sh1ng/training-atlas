@@ -1,139 +1,87 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { getWorkoutEventsPage, HevyApiError, syncWorkoutEvents } from "./api-client";
+import { getExerciseTemplatesPage, getWorkoutsPage, HevyApiError } from "./api-client";
 
-const updatedEvent = {
-  type: "updated",
-  workout: {
-    id: "workout-1",
-    title: "Upper body",
-    start_time: "2026-12-20T10:00:00Z",
-    updated_at: "2026-12-20T11:00:00Z",
-  },
+const workout = {
+  id: "w1",
+  title: "Upper body",
+  description: "private",
+  start_time: "2026-12-20T10:00:00Z",
+  exercises: [
+    {
+      title: "Bench",
+      exercise_template_id: "T1",
+      notes: "private",
+      sets: [{ index: 0, type: "normal", weight_kg: 100, reps: 5, rpe: 9 }],
+    },
+  ],
 };
 
-describe("Hevy workout events client", () => {
-  beforeEach(() => {
-    process.env.HEVY_API_BASE_URL = "https://api.hevyapp.com";
-  });
+function respond(...responses: Response[]) {
+  const fetchMock = vi.fn();
+  responses.forEach((response) => fetchMock.mockResolvedValueOnce(response));
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    delete process.env.HEVY_API_BASE_URL;
-  });
+describe("Hevy API client", () => {
+  afterEach(() => vi.unstubAllGlobals());
 
-  it("requests the documented event route and pagination parameters", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({ page: 2, page_count: 2, events: [updatedEvent] }),
-      );
-    vi.stubGlobal("fetch", fetchMock);
-
-    await getWorkoutEventsPage("private-token", {
-      page: 2,
-      pageSize: 10,
-      since: "2026-12-19T00:00:00Z",
-    });
-
-    const [url, options] = fetchMock.mock.calls[0] as [URL, RequestInit];
-    expect(url.pathname).toBe("/v1/workouts/events");
-    expect(url.searchParams.get("page")).toBe("2");
-    expect(url.searchParams.get("pageSize")).toBe("10");
-    expect(url.searchParams.get("since")).toBe("2026-12-19T00:00:00Z");
-    expect(new Headers(options.headers).get("authorization")).toBe(
-      "Bearer private-token",
+  it("asks for one page and leaves notes and descriptions behind", async () => {
+    const fetchMock = respond(
+      Response.json({ page: 2, page_count: 9, workouts: [workout] }),
     );
+    const result = await getWorkoutsPage("token", 2);
+    const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(url.toString()).toBe(
+      "https://api.hevyapp.com/v1/workouts?page=2&pageSize=10",
+    );
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer token");
+    expect(result.pageCount).toBe(9);
+    expect(JSON.stringify(result)).not.toContain("private");
+    expect(result.items[0]?.exercises?.[0]?.sets).toEqual([
+      { type: "normal", weight_kg: 100, reps: 5 },
+    ]);
   });
 
-  it("walks every response page and returns the newest event timestamp", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        Response.json({
-          page: 1,
-          page_count: 2,
-          events: [updatedEvent],
-        }),
-      )
-      .mockResolvedValueOnce(
-        Response.json({
-          page: 2,
-          page_count: 2,
-          events: [
-            {
-              type: "deleted",
-              id: "workout-2",
-              deleted_at: "2026-12-20T12:00:00Z",
-            },
-          ],
-        }),
-      );
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await syncWorkoutEvents("private-token", "2026-12-19T00:00:00Z");
-
-    expect(result.events).toHaveLength(2);
-    expect(result.nextCursor).toBe("2026-12-20T12:00:00Z");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("retries a rate-limited read and honors Retry-After", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(null, {
-          status: 429,
-          headers: { "Retry-After": "0" },
-        }),
-      )
-      .mockResolvedValueOnce(Response.json({ page: 1, page_count: 1, events: [] }));
-    vi.stubGlobal("fetch", fetchMock);
-
-    await expect(getWorkoutEventsPage("private-token")).resolves.toEqual({
-      page: 1,
-      page_count: 1,
-      events: [],
-    });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("accepts an empty feed with zero available pages", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(Response.json({ page: 1, page_count: 0, events: [] }));
-    vi.stubGlobal("fetch", fetchMock);
-
-    await expect(syncWorkoutEvents("private-token")).resolves.toEqual({
-      events: [],
-      nextCursor: "1970-01-01T00:00:00Z",
-    });
-  });
-
-  it("does not silently retry after the retry budget is exhausted", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(null, {
-        status: 429,
-        headers: { "Retry-After": "0" },
+  it("keeps the assisting muscles of each exercise", async () => {
+    respond(
+      Response.json({
+        page: 1,
+        page_count: 1,
+        exercise_templates: [
+          {
+            id: "T1",
+            type: "weight_reps",
+            primary_muscle_group: "chest",
+            secondary_muscle_groups: ["triceps"],
+          },
+        ],
       }),
     );
-    vi.stubGlobal("fetch", fetchMock);
-
-    await expect(getWorkoutEventsPage("private-token")).rejects.toBeInstanceOf(
-      HevyApiError,
-    );
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect((await getExerciseTemplatesPage("token", 1)).items).toEqual([
+      { id: "T1", type: "weight_reps", primary: "chest", secondary: ["triceps"] },
+    ]);
   });
 
-  it("rejects page sizes outside the API maximum", async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+  it("reads a missing first page as an empty account, but not a later one", async () => {
+    respond(new Response(null, { status: 404 }), new Response(null, { status: 404 }));
+    expect(await getWorkoutsPage("token", 1)).toEqual({ pageCount: 0, items: [] });
+    await expect(getWorkoutsPage("token", 2)).rejects.toBeInstanceOf(HevyApiError);
+  });
 
-    await expect(
-      getWorkoutEventsPage("private-token", { pageSize: 11 }),
-    ).rejects.toThrow("between 1 and 10");
-    expect(fetchMock).not.toHaveBeenCalled();
+  it("retries a server error but never a rate limit", async () => {
+    const flaky = respond(
+      new Response(null, { status: 503 }),
+      Response.json({ page: 1, page_count: 0, workouts: [] }),
+    );
+    await getWorkoutsPage("token", 1);
+    expect(flaky).toHaveBeenCalledTimes(2);
+
+    const limited = respond(new Response(null, { status: 429 }));
+    await expect(getWorkoutsPage("token", 1)).rejects.toMatchObject({ status: 429 });
+    expect(limited).toHaveBeenCalledTimes(1);
   });
 });

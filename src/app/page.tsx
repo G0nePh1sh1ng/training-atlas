@@ -1,22 +1,18 @@
-﻿import Link from "next/link";
-import { PageFrame } from "@/components/site-layout";
+import { Suspense } from "react";
+import { AtlasGate } from "@/components/atlas/atlas-gate";
+import { PageFrame, PageLoading } from "@/components/site-layout";
+import { resolveHistorySource, type PageSearchParams } from "@/lib/hevy/source";
 
-export default function Home() {
+export default function HomePage({ searchParams }: { searchParams: PageSearchParams }) {
   return (
     <PageFrame>
-      <main className="page-width">
-        <section className="hero">
-          <div>
-            <p className="eyebrow">Data visualization</p>
-            <h1>Training Atlas</h1>
-            <p className="hero-copy">An explorable analyst view of training history, with muscle heatmaps, identity bands, e1RM trends, plateau markers, and filters. This is a Hevy Labs concept preview; product features are not implemented yet.</p>
-            <div className="action-row">
-              <Link className="button" href="/dashboard">Open concept <span aria-hidden="true">-&gt;</span></Link>
-            </div>
-          </div>
-        </section>
-      </main>
+      <Suspense fallback={<PageLoading />}>
+        <Content searchParams={searchParams} />
+      </Suspense>
     </PageFrame>
   );
 }
 
+async function Content({ searchParams }: { searchParams: PageSearchParams }) {
+  return <AtlasGate source={await resolveHistorySource(searchParams)} />;
+}

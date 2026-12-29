@@ -1,13 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getOAuthConfiguration } from "@/lib/hevy/config";
-import { exchangeAuthorizationCode, type OAuthTokenResponse } from "@/lib/hevy/oauth";
+import { exchangeAuthorizationCode, type OAuthTokens } from "@/lib/hevy/oauth";
 import { consumeOAuthState, saveHevySession } from "@/lib/hevy/session";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const receivedState = requestUrl.searchParams.get("state");
-  const { state: expectedState, codeVerifier } = await consumeOAuthState();
+  const expectedState = await consumeOAuthState();
   const configuration = getOAuthConfiguration();
   const redirectUrl = new URL("/connect", configuration.appUrl);
 
@@ -35,9 +35,9 @@ export async function GET(request: Request) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  let tokenResponse: OAuthTokenResponse;
+  let tokenResponse: OAuthTokens;
   try {
-    tokenResponse = await exchangeAuthorizationCode(code, codeVerifier);
+    tokenResponse = await exchangeAuthorizationCode(code);
   } catch {
     redirectUrl.searchParams.set("error", "token_exchange_failed");
     return NextResponse.redirect(redirectUrl);
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  return NextResponse.redirect(new URL("/dashboard", configuration.appUrl));
+  return NextResponse.redirect(new URL("/", configuration.appUrl));
 }
 
 function secureStringEqual(left: string, right: string): boolean {
