@@ -1,7 +1,7 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { refreshTokens, type OAuthTokens } from "./oauth";
+import { refreshTokens, SignInEndedError, type OAuthTokens } from "./oauth";
 
 const SESSION_COOKIE_NAME = "hevy_session";
 const OAUTH_STATE_COOKIE_NAME = "hevy_oauth_state";
@@ -10,6 +10,14 @@ const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const REFRESH_AHEAD_MS = 2 * 60_000;
 
 export type HevySession = OAuthTokens;
+
+/** The cookie was not written by this app with its current key. */
+export class BrokenSessionError extends Error {
+  constructor() {
+    super("The saved Hevy session cannot be read.");
+    this.name = "BrokenSessionError";
+  }
+}
 
 /** True when a saved session exists and can still be used or refreshed. */
 export async function hasHevySession(): Promise<boolean> {
@@ -32,7 +40,7 @@ export async function getAccessToken(): Promise<string | null> {
     return session.accessToken;
   }
   if (!session.refreshToken) {
-    throw new Error("The Hevy session has expired.");
+    throw new SignInEndedError();
   }
   const refreshed = await refreshTokens(session.refreshToken);
   await saveHevySession(refreshed);
@@ -123,7 +131,7 @@ function decryptSession(value: string): HevySession {
 
     return parsed;
   } catch {
-    throw new Error("The saved Hevy session is invalid. Disconnect and connect again.");
+    throw new BrokenSessionError();
   }
 }
 

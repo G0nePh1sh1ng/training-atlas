@@ -79,18 +79,23 @@ class LoadError extends Error {
   constructor(
     message: string,
     readonly reconnect: boolean,
+    readonly retryable: boolean,
   ) {
     super(message);
   }
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path, { cache: "no-store" });
+  const response = await fetch(path, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(60_000),
+  });
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { error?: string } | null;
     throw new LoadError(
       body?.error ?? "Your training history could not be loaded.",
       response.status === 401,
+      response.status === 502,
     );
   }
   return (await response.json()) as T;
@@ -98,24 +103,46 @@ async function getJson<T>(path: string): Promise<T> {
 
 const PARALLEL_PAGES = 4;
 
-async function loadPages<T>(
+/** One lost page out of hundreds should not cost the whole history. */
+async function getPage<T>(path: string): Promise<T> {
+  try {
+    return await getJson<T>(path);
+  } catch (error) {
+    if (error instanceof LoadError && !error.retryable) {
+      throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    return getJson<T>(path);
+  }
+}
+
+export async function loadPages<T>(
   path: string,
   onProgress: (done: number, pageCount: number) => void = () => {},
 ): Promise<T[]> {
   type Result = { pageCount: number; items: T[] };
   // The first page goes alone, because it may have to refresh the sign-in.
-  const first = await getJson<Result>(`${path}?page=1`);
+  const first = await getPage<Result>(`${path}?page=1`);
   const pages: T[][] = [first.items];
   let next = 2;
   let done = 1;
   onProgress(done, first.pageCount);
+  let failed = false;
   const worker = async () => {
-    while (next <= first.pageCount) {
+    while (!failed && next <= first.pageCount) {
       const page = next;
       next += 1;
-      pages[page - 1] = (await getJson<Result>(`${path}?page=${page}`)).items;
+      try {
+        pages[page - 1] = (await getPage<Result>(`${path}?page=${page}`)).items;
+      } catch (error) {
+        // Without this the other workers would report progress over the error message.
+        failed = true;
+        throw error;
+      }
       done += 1;
-      onProgress(done, first.pageCount);
+      if (!failed) {
+        onProgress(done, first.pageCount);
+      }
     }
   };
   await Promise.all(Array.from({ length: PARALLEL_PAGES }, worker));

@@ -81,8 +81,8 @@ function isOrigin(value: string): boolean {
 function isSecure(url: URL): boolean {
   return (
     url.protocol === "https:" ||
-    (process.env.NODE_ENV !== "production" &&
-      url.protocol === "http:" &&
+    // Plain HTTP is only ever fine on the developer's own machine.
+    (url.protocol === "http:" &&
       (url.hostname === "localhost" || url.hostname === "127.0.0.1"))
   );
 }

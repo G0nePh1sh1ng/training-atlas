@@ -434,17 +434,17 @@ function BlockStrip({
         const band = BANDS.findIndex((item) => item === block.identity);
         return (
           <button
-            aria-label={`${blockName(block)}, ${fullDate(block.from)} to ${fullDate(block.to)}`}
+            aria-label={`${block.number} ${IDENTITY_LABELS[block.identity]}, training block from ${fullDate(block.from)} to ${fullDate(block.to)}`}
             aria-pressed={selected === block.id}
             key={block.id}
             onClick={() => onChoose(selected === block.id ? null : block.id)}
             style={
               { ...style, "--band": BAND_FILLS[band] ?? "#7b8a95" } as CSSProperties
             }
+            title={`${blockName(block)}, ${fullDate(block.from)} to ${fullDate(block.to)}`}
             type="button"
           >
-            <b>{block.number}</b>
-            <span>{IDENTITY_LABELS[block.identity]}</span>
+            <b>{block.number}</b> <span>{IDENTITY_LABELS[block.identity]}</span>
           </button>
         );
       })}
@@ -899,7 +899,7 @@ function PlateauTable({
       {plateaus.length === 0 ? (
         <p className="track-empty">No plateaus in this view.</p>
       ) : (
-        <div className="table-scroll">
+        <div aria-label="Plateaus" className="table-scroll" role="region" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -986,7 +986,12 @@ function BlockTable({
         Blocks are found in the log itself: a new one starts after two weeks off, or
         where the rep ranges or the amount of work changed and stayed changed.
       </p>
-      <div className="table-scroll">
+      <div
+        aria-label="Weekly sets per muscle"
+        className="table-scroll"
+        role="region"
+        tabIndex={0}
+      >
         <table className="numbers">
           <thead>
             <tr>

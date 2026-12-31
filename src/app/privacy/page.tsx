@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { Suspense } from "react";
+import { Contact } from "@/components/contact";
 import { PageFrame } from "@/components/site-layout";
 
 export const metadata: Metadata = { title: "Privacy" };
@@ -27,8 +26,9 @@ export default function PrivacyPage() {
           Our server passes your workouts from Hevy to your browser and drops notes,
           descriptions, photos and videos on the way. Every number is worked out in your
           browser. There is no database, and closing or reloading the page clears it.
-          The company hosting the server handles the traffic, but no training data is
-          stored there.
+          Vercel hosts the server, which can be outside your country, and keeps a short
+          log of requests, such as the time and address of a page. No training data is
+          written to it.
         </p>
 
         <h2>What stays on your device</h2>
@@ -51,23 +51,14 @@ export default function PrivacyPage() {
           Training Atlas under &quot;Apps and AI plugins&quot;. Nothing else is stored,
           so there is nothing more to delete.
         </p>
-        <Suspense>
-          <Contact />
-        </Suspense>
+        <h2>Your rights</h2>
+        <p>
+          We use your data only because you agreed to it when you connected, and you can
+          withdraw that at any time by disconnecting. You can also ask for a copy, a
+          correction or deletion, or complain to your local data protection authority.
+          Write to <Contact />. This app is for people aged 16 or over.
+        </p>
       </main>
     </PageFrame>
   );
-}
-
-async function Contact() {
-  await connection();
-  const email = process.env.CONTACT_EMAIL?.trim();
-  return email ? (
-    <>
-      <h2>Questions</h2>
-      <p>
-        Write to <a href={`mailto:${email}`}>{email}</a>.
-      </p>
-    </>
-  ) : null;
 }

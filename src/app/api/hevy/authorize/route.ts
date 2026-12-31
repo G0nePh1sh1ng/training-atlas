@@ -5,7 +5,7 @@ import { saveOAuthState } from "@/lib/hevy/session";
 
 export async function GET(request: Request) {
   if (getMissingOAuthConfiguration().length > 0) {
-    return NextResponse.redirect(new URL("/connect", request.url));
+    return new Response(null, { status: 303, headers: { Location: "/connect" } });
   }
   // The state cookie only comes back on the origin that Hevy redirects to.
   const { appUrl } = getOAuthConfiguration();

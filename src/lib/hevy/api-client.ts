@@ -112,11 +112,21 @@ function apiUrl(path: string): URL {
 
 async function requestJson(url: URL, accessToken: string): Promise<unknown> {
   for (let attempt = 0; ; attempt += 1) {
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
+      });
+    } catch (error) {
+      // A dropped connection or a timeout. Only reads come through here, so one more
+      // try is safe.
+      if (attempt >= 1) {
+        throw error;
+      }
+      continue;
+    }
     if (response.ok) {
       return response.json();
     }

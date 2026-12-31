@@ -34,7 +34,7 @@ export default function ConnectPage({
 
 async function ConnectContent({ searchParams }: { searchParams: PageSearchParams }) {
   await connection();
-  const { error } = await searchParams;
+  const { error, done } = await searchParams;
   const code = Array.isArray(error) ? error[0] : error;
   const missing = [
     ...(isDemoMode() ? ["DEMO_MODE=false"] : []),
@@ -49,6 +49,13 @@ async function ConnectContent({ searchParams }: { searchParams: PageSearchParams
       {code && callbackErrors[code] ? (
         <p className="alert" role="alert">
           {callbackErrors[code]}
+        </p>
+      ) : null}
+
+      {done && !connected ? (
+        <p className="alert" role="status">
+          You are disconnected, and this app kept nothing. To withdraw access as well,
+          open Apps and AI plugins in your Hevy profile settings.
         </p>
       ) : null}
 
@@ -102,7 +109,9 @@ async function ConnectContent({ searchParams }: { searchParams: PageSearchParams
         <li>Your profile, to show kg or lb the way you have it set.</li>
       </ul>
       <p>
-        It only reads. It cannot add, edit or delete anything in Hevy.{" "}
+        It only reads. It cannot add, edit or delete anything in Hevy, and no AI service
+        or other person receives your data. Hevy also sends your username and profile
+        picture, which are ignored. You need to be 16 or over.{" "}
         <Link href="/privacy">Read the privacy page</Link>.
       </p>
     </main>

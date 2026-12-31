@@ -382,6 +382,27 @@ button {
   margin-right: 0.4rem;
 }
 
+/* Years of blocks leave no room for words, and cut-off numbers help nobody. */
+.strip button {
+  container-type: inline-size;
+}
+
+@container (max-width: 4.6rem) {
+  .strip button span {
+    display: none;
+  }
+
+  .strip button b {
+    margin-right: 0;
+  }
+}
+
+@container (max-width: 1.1rem) {
+  .strip button b {
+    display: none;
+  }
+}
+
 .strip button:hover {
   background: color-mix(in srgb, var(--band) 52%, white);
 }

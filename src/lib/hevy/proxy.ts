@@ -1,7 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { HevyApiError } from "./api-client";
-import { getAccessToken } from "./session";
+import { SignInEndedError } from "./oauth";
+import { BrokenSessionError, getAccessToken } from "./session";
 
 const PRIVATE = { "Cache-Control": "private, no-store" };
 
@@ -12,8 +13,10 @@ export async function withHevySession<T>(
   let accessToken: string | null;
   try {
     accessToken = await getAccessToken();
-  } catch {
-    return failure("Your Hevy session has expired. Connect again to continue.", 401);
+  } catch (error) {
+    return error instanceof SignInEndedError || error instanceof BrokenSessionError
+      ? failure("Your Hevy session has expired. Connect again to continue.", 401)
+      : failure("Hevy did not answer. Try again in a minute.", 502);
   }
 
   if (!accessToken) {

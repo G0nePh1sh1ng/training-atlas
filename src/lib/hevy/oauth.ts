@@ -9,6 +9,14 @@ export interface OAuthTokens {
   expiresAt?: number;
 }
 
+/** Hevy refused the sign-in itself, so only connecting again helps. */
+export class SignInEndedError extends Error {
+  constructor() {
+    super("Hevy no longer accepts this sign-in.");
+    this.name = "SignInEndedError";
+  }
+}
+
 const REFRESH_MEMORY_MS = 60_000;
 const refreshes = new Map<string, Promise<OAuthTokens>>();
 
@@ -63,6 +71,15 @@ async function requestTokens(grant: Record<string, string>): Promise<OAuthTokens
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });
+  if (response.status === 400 || response.status === 401) {
+    const body = (await response.json().catch(() => null)) as {
+      error?: unknown;
+    } | null;
+    // Our own wrong settings must not look like the athlete leaving.
+    if (grant.grant_type === "refresh_token" && body?.error !== "invalid_client") {
+      throw new SignInEndedError();
+    }
+  }
   if (!response.ok) {
     throw new Error(`Hevy token request failed with HTTP ${response.status}.`);
   }

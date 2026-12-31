@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { exchangeAuthorizationCode, getAuthorizationUrl, refreshTokens } from "./oauth";
+import {
+  exchangeAuthorizationCode,
+  getAuthorizationUrl,
+  refreshTokens,
+  SignInEndedError,
+} from "./oauth";
 
 function tokens(patch: Record<string, unknown> = {}) {
   return Response.json({
@@ -53,6 +58,28 @@ describe("Hevy sign-in", () => {
       client_id: "client-id",
       client_secret: "client-secret",
     });
+  });
+
+  it("tells a refused sign-in apart from Hevy being down or our own mistake", async () => {
+    const refreshWith = (answer: () => Promise<Response>, token: string) => {
+      vi.stubGlobal("fetch", vi.fn(answer));
+      return refreshTokens(token).catch((error: unknown) => error);
+    };
+    const refused = await refreshWith(
+      async () => Response.json({ error: "invalid_grant" }, { status: 400 }),
+      "a",
+    );
+    expect(refused).toBeInstanceOf(SignInEndedError);
+    const down = await refreshWith(
+      async () => new Response(null, { status: 503 }),
+      "b",
+    );
+    expect(down).not.toBeInstanceOf(SignInEndedError);
+    const ours = await refreshWith(
+      async () => Response.json({ error: "invalid_client" }, { status: 401 }),
+      "c",
+    );
+    expect(ours).not.toBeInstanceOf(SignInEndedError);
   });
 
   it("spends a refresh token once, even when requests overlap", async () => {
